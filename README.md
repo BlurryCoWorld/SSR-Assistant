@@ -1,6 +1,6 @@
 # SSR-Assistant — Shadowrocket 流畅防卡顿分流配置
 
-> **当前版本：`v1.0.0` (2026-12-24)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
+> **当前版本：`v1.1.0` (2026-12-24)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
 
 面向 iOS Shadowrocket（小火箭）的轻量、稳定、零误杀分流配置库：解决官方 `default.conf` 的网页卡顿、微信转圈、单节点死绑、AI 地区报错（送中）与局域网异常，同时严控规则体积以适配 iOS Network Extension 50 MB 内存限制。
 
@@ -16,8 +16,8 @@ https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 ### 2. 为什么比小火箭自带 `default.conf` 快得多、稳得多？
 - **屏蔽代理侧 QUIC（`block-quic = all-proxy`）**：避免国内运营商限速/丢弃 UDP 443 导致 YouTube、Google 及海外网页首屏转圈卡死，同时不影响国内直连 QUIC。
 - **关闭残缺 IPv6（`ipv6 = false`、`prefer-ipv6 = false`）**：根治运营商/路由器半残 IPv6 引发的 AAAA 查询超时与「微信转圈」。
-- **国内 DoH + UDP 并发竞速**：腾讯/阿里 DoH 与 `223.5.5.5` / `119.29.29.29` 并发解析，并开启 `dns-direct-fallback-proxy`、`private-ip-answer`、`always-real-ip` 与 `tun-excluded-routes`，兼顾秒开与银行 App / Wi-Fi 认证页 / 局域网兼容。
-- **全自动测速灾备**：不再死绑首页单个节点；`url-test` 每 5 分钟自动在所有已导入机场的 IPv4 节点中择优切换（兼容任意机场的简繁中文、英文、缩写、国旗 emoji 与常见城市命名）。
+- **精简 2 路国内 DNS 竞速**：阿里 DoH（`https://dns.alidns.com/dns-query`）+ `223.5.5.5` 轻量竞速（`system` 兜底），减少蜂窝唤醒功耗，并开启 `dns-direct-fallback-proxy`、`private-ip-answer`、`always-real-ip` 与 `tun-excluded-routes`，兼顾秒开与银行 App / Wi-Fi 认证页 / 局域网兼容。
+- **省电全自动测速灾备**：不再死绑首页单个节点；主测速与 AI 组每 30 分钟（`1800s`）、5 大地区备用组每 60 分钟（`3600s`）自动在所有已导入机场的 IPv4 节点中择优切换（`tolerance=100ms` 减少无谓抖动重连，兼容任意机场的简繁中文、英文、缩写、国旗 emoji 与常见城市命名）。
 - **AI & Google 防送中**：ChatGPT、Claude、Gemini、NotebookLM、Perplexity、Cursor、Grok、Copilot 及 Google 核心搜索自动走美/日/新干净池，严格避开香港/澳门/中国大陆/台湾节点；YouTube、Google Play 等大流量则自动分流回低延迟高速节点。
 - **纯净零误杀**：不内置激进广告拦截、不开启 MITM 解密，不破坏银行、支付、Apple 证书校验或常规 App 正常功能。
 
@@ -43,8 +43,9 @@ https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 | --- | --- | --- |
 | **订阅链接** | `https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf` | `https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/personal.conf` |
 | **适用人群** | **任意机场、任意运营商**（电信 / 联通 / 移动均可），拿来即用 | **中国电信**宽带/手机卡用户 + 极简低耗电偏好 + 可选 `GCP-TW` 自建节点 |
-| **自动测速范围** | `♻️ 自动测速`：覆盖全部已导入机场的所有 IPv4 节点（保留移动/联通/电信） | `♻️ 自动测速-低延迟`：仅测 **港/台/日/新/美** 5 大核心区，剔除冷门地区与 `移动/CMI` 线路，测速更省电 |
-| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池） | `🤖 AI & Google` → `🛡️ AI-自动择优`（美 / 日 + 可选 `GCP-TW` 自动优先）+ `🛡️ AI-纯机场兜底`（专供 `googleusercontent.com` 防耗 GCP 额度） |
+| **自动测速范围** | `♻️ 自动测速`：覆盖全部已导入机场的所有 IPv4 节点（保留移动/联通/电信） | `♻️ 自动测速-低延迟`：精选 **港/台/日/新** 电信/低延迟/Tomorin 线路（22 节点精选池，剔除移动/CMI 与冷门地区，单小时测速握手减少 ~94%）；手动 5 地区组保留全量非移动节点作备用 |
+| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池） | `🤖 AI & Google` → `🛡️ AI-自动择优`（日/美 12 节点电信/低延迟精选池 + 可选 `GCP-TW` 自动优先）+ `🛡️ AI-纯机场兜底`（专供 `googleusercontent.com` 防耗 GCP 额度） |
+| **测速与 DNS 功耗** | 主组 `1800s` / 地区组 `3600s`、`tolerance=100ms`、2 路阿里 DoH + UDP 竞速 | 同左，叠加精简电信节点池，大幅降低 5G 后台唤醒与机身发热 |
 | **策略组数量** | **14 个**（极简清晰：总入口、自动测速、AI 2 组、5 地区、流媒体、Telegram、Apple、Microsoft、漏网之鱼） | **17 个**（额外包含 `🛡️ AI-纯机场兜底`、`📺 台湾流媒体`、`📺 BiliBili`） |
 | **额外直连 / 隐私** | 通用局域网、OneDrive/P2P 直连，零广告拦截 | 同左，另加 `*.local` / `*.home.arpa` 系统解析，零敏感信息 |
 
@@ -84,6 +85,11 @@ Shadowrocket 首页勾选的节点只控制内置的 `PROXY` 策略，不影响�
 ## 五、版本记录 / Changelog
 
 本项目采用语义化版本（Semantic Versioning，`vX.Y.Z`），每次迭代会同步更新两个 `.conf` 文件头部版本号、本节更新日志与 GitHub Releases 标签；Shadowrocket 订阅 `@main` 链接即可自动平滑更新，无需手动更换 URL。
+
+### v1.1.0 (2026-12-24)
+- **iOS 5G 续航与温控深度优化（双版本）**：主测速组与 AI 组 `url-test` 间隔由 `300s` 调整为 `1800s`（30 分钟），5 个地区备用组调整为 `3600s`（60 分钟），`tolerance` 由 `80ms` 提升至 `100ms` 以减少无谓切线重连。
+- **个人版电信精选池瘦身（`personal.conf`）**：`♻️ 自动测速-低延迟` 聚焦港/台/日/新电信/低延迟/Tomorin 精品线路（61 → 22 节点，每小时测速握手量降低约 94%）；`🛡️ AI-自动择优` 与 `🛡️ AI-纯机场兜底` 聚焦日/美电信/低延迟精品线路（25 → 12 节点，支持可选 `GCP-TW` 自动优先）；5 个手动地区组仍保留完整非移动 IPv4 节点作为备用。
+- **DNS 并发减负（双版本）**：`dns-server` 由 4 路并发精简为 2 路（`https://dns.alidns.com/dns-query, 223.5.5.5` + `system` 兜底），降低蜂窝网络高频 DNS 唤醒功耗。
 
 ### v1.0.0 (2026-12-24)
 - **首个双版本正式发布**：上线 `universal.conf`（通用朋友分享版，14 个策略组，全运营商/多机场通用，美/日/新干净 AI 池，零广告拦截零误杀）与 `personal.conf`（个人极简电信定制版，17 个策略组，5 大核心高速区剔除移动/CMI 与冷门地区，美/日 + 可选 `GCP-TW` 防送中与大流量隔离）。
