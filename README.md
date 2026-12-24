@@ -1,4 +1,6 @@
-# SSR-Assistant- — Shadowrocket 流畅防卡顿分流配置
+# SSR-Assistant — Shadowrocket 流畅防卡顿分流配置
+
+> **当前版本：`v1.0.0` (2026-12-24)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
 
 面向 iOS Shadowrocket（小火箭）的轻量、稳定、零误杀分流配置库：解决官方 `default.conf` 的网页卡顿、微信转圈、单节点死绑、AI 地区报错（送中）与局域网异常，同时严控规则体积以适配 iOS Network Extension 50 MB 内存限制。
 
@@ -8,7 +10,7 @@
 
 ### 1. 复制远程配置链接
 ```text
-https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant-@main/universal.conf
+https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 ```
 
 ### 2. 为什么比小火箭自带 `default.conf` 快得多、稳得多？
@@ -39,7 +41,7 @@ https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant-@main/universal.conf
 
 | 对比维度 | `universal.conf`（通用朋友分享版，推荐大多数人） | `personal.conf`（个人极简电信定制版） |
 | --- | --- | --- |
-| **订阅链接** | `https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant-@main/universal.conf` | `https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant-@main/personal.conf` |
+| **订阅链接** | `https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf` | `https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/personal.conf` |
 | **适用人群** | **任意机场、任意运营商**（电信 / 联通 / 移动均可），拿来即用 | **中国电信**宽带/手机卡用户 + 极简低耗电偏好 + 可选 `GCP-TW` 自建节点 |
 | **自动测速范围** | `♻️ 自动测速`：覆盖全部已导入机场的所有 IPv4 节点（保留移动/联通/电信） | `♻️ 自动测速-低延迟`：仅测 **港/台/日/新/美** 5 大核心区，剔除冷门地区与 `移动/CMI` 线路，测速更省电 |
 | **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池） | `🤖 AI & Google` → `🛡️ AI-自动择优`（美 / 日 + 可选 `GCP-TW` 自动优先）+ `🛡️ AI-纯机场兜底`（专供 `googleusercontent.com` 防耗 GCP 额度） |
@@ -54,8 +56,8 @@ https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant-@main/universal.conf
 
 1. 直接在 GitHub 网页端或本地 `git push` 修改 `universal.conf` / `personal.conf`。
 2. 因 jsDelivr CDN 有默认缓存，如需**立即生效**，推送后在浏览器点开对应的缓存刷新链接（返回 `{"status":"finished"}` 即已清缓存）：
-   - 刷新通用版：`https://purge.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant-@main/universal.conf`
-   - 刷新个人版：`https://purge.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant-@main/personal.conf`
+   - 刷新通用版：`https://purge.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf`
+   - 刷新个人版：`https://purge.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/personal.conf`
 3. 在 iPhone Shadowrocket「配置」页点击对应配置文件 → **「更新」**（或等待自动更新周期拉取）。
 
 ---
@@ -76,3 +78,14 @@ Shadowrocket 首页勾选的节点只控制内置的 `PROXY` 策略，不影响�
 1. 打开 **「按需连接」** 和 **「始终开启」**。
 2. 在 **「排除无线局域网 / SSID」** 中填入家中旁路由的 Wi-Fi 名称（例如 `<你的旁路由Wi-Fi名>`）。
 3. 设置后连上家中 Wi-Fi 会自动暂停小火箭避免双重代理，切换到 4G/5G 或外部 Wi-Fi 时自动秒连。
+
+---
+
+## 五、版本记录 / Changelog
+
+本项目采用语义化版本（Semantic Versioning，`vX.Y.Z`），每次迭代会同步更新两个 `.conf` 文件头部版本号、本节更新日志与 GitHub Releases 标签；Shadowrocket 订阅 `@main` 链接即可自动平滑更新，无需手动更换 URL。
+
+### v1.0.0 (2026-12-24)
+- **首个双版本正式发布**：上线 `universal.conf`（通用朋友分享版，14 个策略组，全运营商/多机场通用，美/日/新干净 AI 池，零广告拦截零误杀）与 `personal.conf`（个人极简电信定制版，17 个策略组，5 大核心高速区剔除移动/CMI 与冷门地区，美/日 + 可选 `GCP-TW` 防送中与大流量隔离）。
+- **底层防卡顿核心**：统一关闭 IPv6、仅屏蔽代理侧 QUIC（`block-quic = all-proxy`）、腾讯/阿里 DoH + UDP 并发竞速、全量内联 IPv4 CIDR 带 `no-resolve`、搭配精简 `Repcz/Tool` jsDelivr 规则集（约 3.5 万条 / <1 MB）。
+- **远程自动同步**：内置 `fastly.jsdelivr.net` `update-url` 并提供 `purge.jsdelivr.net` 即时清缓存方案。
