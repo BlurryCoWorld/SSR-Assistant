@@ -1,6 +1,6 @@
 # SSR-Assistant — Shadowrocket 流畅防卡顿分流配置
 
-> **当前版本：`v1.1.0` (2026-12-24)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
+> **当前版本：`v1.1.1` (2026-12-24)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
 
 面向 iOS Shadowrocket（小火箭）的轻量、稳定、零误杀分流配置库：解决官方 `default.conf` 的网页卡顿、微信转圈、单节点死绑、AI 地区报错（送中）与局域网异常，同时严控规则体积以适配 iOS Network Extension 50 MB 内存限制。
 
@@ -10,8 +10,9 @@
 
 ### 1. 复制远程配置链接
 ```text
-https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
+https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 ```
+> *备用镜像*：若首次未开代理时运营商拦截了 `cdn.jsdelivr.net`，可先用 `https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf` 完成首次下载（启用后配置内置 `update-url` 会自动切回可即时清缓存的 `cdn.jsdelivr.net`）。
 
 ### 2. 为什么比小火箭自带 `default.conf` 快得多、稳得多？
 - **屏蔽代理侧 QUIC（`block-quic = all-proxy`）**：避免国内运营商限速/丢弃 UDP 443 导致 YouTube、Google 及海外网页首屏转圈卡死，同时不影响国内直连 QUIC。
@@ -41,7 +42,7 @@ https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 
 | 对比维度 | `universal.conf`（通用朋友分享版，推荐大多数人） | `personal.conf`（个人极简电信定制版） |
 | --- | --- | --- |
-| **订阅链接** | `https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf` | `https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/personal.conf` |
+| **订阅链接** | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf` | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/personal.conf` |
 | **适用人群** | **任意机场、任意运营商**（电信 / 联通 / 移动均可），拿来即用 | **中国电信**宽带/手机卡用户 + 极简低耗电偏好 + 可选 `GCP-TW` 自建节点 |
 | **自动测速范围** | `♻️ 自动测速`：覆盖全部已导入机场的所有 IPv4 节点（保留移动/联通/电信） | `♻️ 自动测速-低延迟`：精选 **港/台/日/新** 电信/低延迟/Tomorin 线路（22 节点精选池，剔除移动/CMI 与冷门地区，单小时测速握手减少 ~94%）；手动 5 地区组保留全量非移动节点作备用 |
 | **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池） | `🤖 AI & Google` → `🛡️ AI-自动择优`（日/美 12 节点电信/低延迟精选池 + 可选 `GCP-TW` 自动优先）+ `🛡️ AI-纯机场兜底`（专供 `googleusercontent.com` 防耗 GCP 额度） |
@@ -53,7 +54,7 @@ https://fastly.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 
 ## 三、更新配置与 jsDelivr 缓存即时刷新
 
-本仓库通过 `fastly.jsdelivr.net` 分发配置，并在 `[General]` 中启用了对应的 `update-url`：
+本仓库通过 `cdn.jsdelivr.net` 分发配置，并在 `[General]` 中启用了对应的 `update-url`（`purge.jsdelivr.net` 可即时失效 `cdn.jsdelivr.net` 缓存；若首次无代理下载受阻，也可临时改用 `fastly.jsdelivr.net` 镜像）：
 
 1. 直接在 GitHub 网页端或本地 `git push` 修改 `universal.conf` / `personal.conf`。
 2. 因 jsDelivr CDN 有默认缓存，如需**立即生效**，推送后在浏览器点开对应的缓存刷新链接（返回 `{"status":"finished"}` 即已清缓存）：
@@ -85,6 +86,9 @@ Shadowrocket 首页勾选的节点只控制内置的 `PROXY` 策略，不影响�
 ## 五、版本记录 / Changelog
 
 本项目采用语义化版本（Semantic Versioning，`vX.Y.Z`），每次迭代会同步更新两个 `.conf` 文件头部版本号、本节更新日志与 GitHub Releases 标签；Shadowrocket 订阅 `@main` 链接即可自动平滑更新，无需手动更换 URL。
+
+### v1.1.1 (2026-12-24)
+- **修复远程一键更新即时生效**：将 `personal.conf` 与 `universal.conf` 的 `[General] update-url` 切换为 `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/...`，确保触发 `purge.jsdelivr.net` 后缓存立刻失效，Shadowrocket 点击「更新」无需等待 Fastly 边缘过期即可秒拉最新版本；同时在文档中保留 `fastly.jsdelivr.net` 作为首次无代理下载备用镜像，上游 `Repcz/Tool` 规则集仍保持稳定的 `fastly.jsdelivr.net`。
 
 ### v1.1.0 (2026-12-24)
 - **iOS 5G 续航与温控深度优化（双版本）**：主测速组与 AI 组 `url-test` 间隔由 `300s` 调整为 `1800s`（30 分钟），5 个地区备用组调整为 `3600s`（60 分钟），`tolerance` 由 `80ms` 提升至 `100ms` 以减少无谓切线重连。
