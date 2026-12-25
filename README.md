@@ -1,6 +1,6 @@
 # SSR-Assistant — Shadowrocket 流畅防卡顿分流配置
 
-> **当前版本：`v1.1.1` (2026-12-24)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
+> **当前版本：`v1.1.2` (2026-12-25)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
 
 面向 iOS Shadowrocket（小火箭）的轻量、稳定、零误杀分流配置库：解决官方 `default.conf` 的网页卡顿、微信转圈、单节点死绑、AI 地区报错（送中）与局域网异常，同时严控规则体积以适配 iOS Network Extension 50 MB 内存限制。
 
@@ -34,7 +34,7 @@ https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 3. **设置 → 按需连接 → 始终开启（Always On）**：建议打开，防止 iOS 后台回收内存导致断连。
 4. **设置 → 自动更新 → 配置**：打开（建议 `1`～`7` 天），后续自动同步配置本体与远程规则集。
 
-> **版本提醒**：如果你的机场节点使用了 **`AnyTLS`** 协议（常见于新款机场的美国/新加坡/日本线路），请将 Shadowrocket 更新至 **`v2.2.65` 及以上**，否则这类节点无法加载。
+> **版本提醒**：如果你的机场节点使用了 **`AnyTLS`** 协议（常见于新款机场的美国/新加坡/日本线路），建议将 Shadowrocket 更新至 **`v2.2.81` 及以上**（支持 AnyTLS 且修复了旧版 AnyTLS 连接池与 gRPC 空闲挂起问题）。
 
 ---
 
@@ -44,10 +44,10 @@ https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 | --- | --- | --- |
 | **订阅链接** | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf` | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/personal.conf` |
 | **适用人群** | **任意机场、任意运营商**（电信 / 联通 / 移动均可），拿来即用 | **中国电信**宽带/手机卡用户 + 极简低耗电偏好 + 可选 `GCP-TW` 自建节点 |
-| **自动测速范围** | `♻️ 自动测速`：覆盖全部已导入机场的所有 IPv4 节点（保留移动/联通/电信） | `♻️ 自动测速-低延迟`：精选 **港/台/日/新** 电信/低延迟/Tomorin 线路（22 节点精选池，剔除移动/CMI 与冷门地区，单小时测速握手减少 ~94%）；手动 5 地区组保留全量非移动节点作备用 |
-| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池） | `🤖 AI & Google` → `🛡️ AI-自动择优`（日/美 12 节点电信/低延迟精选池 + 可选 `GCP-TW` 自动优先）+ `🛡️ AI-纯机场兜底`（专供 `googleusercontent.com` 防耗 GCP 额度） |
-| **测速与 DNS 功耗** | 主组 `1800s` / 地区组 `3600s`、`tolerance=100ms`、2 路阿里 DoH + UDP 竞速 | 同左，叠加精简电信节点池，大幅降低 5G 后台唤醒与机身发热 |
-| **策略组数量** | **14 个**（极简清晰：总入口、自动测速、AI 2 组、5 地区、流媒体、Telegram、Apple、Microsoft、漏网之鱼） | **17 个**（额外包含 `🛡️ AI-纯机场兜底`、`📺 台湾流媒体`、`📺 BiliBili`） |
+| **自动测速范围** | `♻️ 自动测速`：覆盖全部已导入机场的所有 IPv4 节点（保留移动/联通/电信，`timeout=2s`） | `♻️ 自动测速-低延迟`：精选 **18 个**高活性港/台/日/新电信/低延迟/Tomorin 线路（剔除死节点、高延迟日本 VLESS 与移动/CMI，`timeout=2s`）；手动 5 地区组保留全量活性非移动节点作备用 |
+| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池，完整覆盖 Antigravity/Firebase/Cloud Run） | `🤖 AI & Google` → 统一单一 **`🛡️ AI-自动择优`**（**9 个**日/美电信精英节点 + 可选 `GCP-TW` 自动优先），取消重复双 AI 测速，消除冷启动卡顿 |
+| **测速与 DNS 功耗** | 主组 `1800s` / 地区组 `3600s`、`timeout=2s`、`tolerance=100ms`、2 路阿里 DoH + UDP | 同左，且后台探测池再降 41%（`46 → 27` 节点），零死节点空等与重试耗电 |
+| **策略组数量** | **14 个**（极简清晰：总入口、自动测速、AI 2 组、5 地区、流媒体、Telegram、Apple、Microsoft、漏网之鱼） | **16 个**（额外包含 `📺 台湾流媒体`、`📺 BiliBili`；已合并冗余 AI 测速组） |
 | **额外直连 / 隐私** | 通用局域网、OneDrive/P2P 直连，零广告拦截 | 同左，另加 `*.local` / `*.home.arpa` 系统解析，零敏感信息 |
 
 ---
@@ -86,6 +86,15 @@ Shadowrocket 首页勾选的节点只控制内置的 `PROXY` 策略，不影响�
 ## 五、版本记录 / Changelog
 
 本项目采用语义化版本（Semantic Versioning，`vX.Y.Z`），每次迭代会同步更新两个 `.conf` 文件头部版本号、本节更新日志与 GitHub Releases 标签；Shadowrocket 订阅 `@main` 链接即可自动平滑更新，无需手动更换 URL。
+
+### v1.1.2 (2026-12-25)
+- **修复 Antigravity / Google 原生 App 冷启动慢**：
+  - 移除 Layer 1 的 `mtalk.google.com` / `fonts.googleapis.com` / `fonts.gstatic.com` / `update.googleapis.com` 强制 `DIRECT` 陷阱（实测 `mtalk.google.com` 指向海外 Google IP，5G 直连易丢包超时），改为统一走代理通道。
+  - 新增定向 Google/AI UDP 443 `REJECT-NO-DROP` 逻辑规则（`googleapis.com`、`google.com`、`gstatic.com`、`goog`），返回 ICMP 端口不可达使原生 Cronet / WebChannel App 毫秒级回退 TCP/HTTP2，同时完全不影响国内直连 QUIC。
+  - 完整收口 Antigravity / Firebase / Cloud Run 域名（`DOMAIN-KEYWORD,antigravity`、`jetski-webchannel.googleapis.com`、`cloudcode-pa.googleapis.com`、`signaler-pa.clients6.google.com`、`storage.googleapis.com`、`firebasestorage.googleapis.com`、`googleusercontent.com`、`run.app`、`firebaseapp.com`、`firebaseio.com`、`web.app`）至统一 AI 策略组，消除跨区（HK/JP）分流重试；YouTube、Google Play、系统下载与 Photos 大流量继续隔离在普通高速通道。
+- **净功耗进一步降低（比 `v1.1.1` 更省电）**：
+  - 保持 `interval=1800s/3600s`、`tolerance=100ms` 与 2 路 DNS 不变，并将所有 `url-test` 的 `timeout` 从 `5s` 降至 `2s`，避免死节点拖慢冷启动并缩短电台唤醒时长。
+  - `personal.conf` 合并移除冗余的 `🛡️ AI-纯机场兜底`（消除第二轮 12 节点冷启动测速爆发），并剔除已失效空壳节点（`台湾 低延迟优化`、`美国`、`美国东部`）与高延迟抖动日本 VLESS 节点：后台主测速 + AI 探测总数由 `22 + 12 + 12 = 46` 降至 **`18 + 9 = 27`**（再降 41%），同时消除 `mtalk` 直连超时重试耗电。
 
 ### v1.1.1 (2026-12-24)
 - **修复远程一键更新即时生效**：将 `personal.conf` 与 `universal.conf` 的 `[General] update-url` 切换为 `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/...`，确保触发 `purge.jsdelivr.net` 后缓存立刻失效，Shadowrocket 点击「更新」无需等待 Fastly 边缘过期即可秒拉最新版本；同时在文档中保留 `fastly.jsdelivr.net` 作为首次无代理下载备用镜像，上游 `Repcz/Tool` 规则集仍保持稳定的 `fastly.jsdelivr.net`。
