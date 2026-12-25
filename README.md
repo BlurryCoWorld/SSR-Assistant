@@ -1,6 +1,6 @@
 # SSR-Assistant — Shadowrocket 流畅防卡顿分流配置
 
-> **当前版本：`v1.1.2` (2026-12-25)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
+> **当前版本：`v1.2.0` (2026-12-25)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
 
 面向 iOS Shadowrocket（小火箭）的轻量、稳定、零误杀分流配置库：解决官方 `default.conf` 的网页卡顿、微信转圈、单节点死绑、AI 地区报错（送中）与局域网异常，同时严控规则体积以适配 iOS Network Extension 50 MB 内存限制。
 
@@ -45,9 +45,10 @@ https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 | **订阅链接** | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf` | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/personal.conf` |
 | **适用人群** | **任意机场、任意运营商**（电信 / 联通 / 移动均可），拿来即用 | **中国电信**宽带/手机卡用户 + 极简低耗电偏好 + 可选 `GCP-TW` 自建节点 |
 | **自动测速范围** | `♻️ 自动测速`：覆盖全部已导入机场的所有 IPv4 节点（保留移动/联通/电信，`timeout=2s`） | `♻️ 自动测速-低延迟`：精选 **18 个**高活性港/台/日/新电信/低延迟/Tomorin 线路（剔除死节点、高延迟日本 VLESS 与移动/CMI，`timeout=2s`）；手动 5 地区组保留全量活性非移动节点作备用 |
-| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池，完整覆盖 Antigravity/Firebase/Cloud Run） | `🤖 AI & Google` → 统一单一 **`🛡️ AI-自动择优`**（**9 个**日/美电信精英节点 + 可选 `GCP-TW` 自动优先），取消重复双 AI 测速，消除冷启动卡顿 |
-| **测速与 DNS 功耗** | 主组 `1800s` / 地区组 `3600s`、`timeout=2s`、`tolerance=100ms`、2 路阿里 DoH + UDP | 同左，且后台探测池再降 41%（`46 → 27` 节点），零死节点空等与重试耗电 |
-| **策略组数量** | **14 个**（极简清晰：总入口、自动测速、AI 2 组、5 地区、流媒体、Telegram、Apple、Microsoft、漏网之鱼） | **16 个**（额外包含 `📺 台湾流媒体`、`📺 BiliBili`；已合并冗余 AI 测速组） |
+| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池，完整覆盖 Antigravity/Firebase/Cloud Run） | `🤖 AI & Google` → 优先走 **`🚀 GCP-TW-自动兜底`**（`fallback` 严格按顺序：`GCP-TW-Hy2` → `GCP-TW-Reality` → 9 个日/美电信节点；未导入 `GCP-TW` 也零报错自动回退）+ 备用 `🛡️ AI-自动择优`（纯机场测速，默认休眠不耗电） |
+| **大流量隔离 / 额度保护** | 静态/推送 Google、YouTube、Play、Photos 走高速普通节点；AI 池不限额 | 同左 + 完整 150 GiB GCP 额度保护盾：`googleusercontent.com` / `storage.googleapis.com` / `firebasestorage.googleapis.com` 分流至 `🇯🇵 日本节点`（零 GCP 消耗 + 零香港送中），仓库本身零密钥 |
+| **测速与 DNS 功耗** | 主组 `1800s` / 地区组 `3600s`、`timeout=2s`、`tolerance=100ms`、2 路阿里 DoH + UDP | 同左，`🛡️ AI-自动择优` 休眠不触发，日常探测仅 18 + 11（或 9）个高活性节点 |
+| **策略组数量** | **14 个**（极简清晰：总入口、自动测速、AI 2 组、5 地区、流媒体、Telegram、Apple、Microsoft、漏网之鱼） | **17 个**（额外包含 `🚀 GCP-TW-自动兜底`、`📺 台湾流媒体`、`📺 BiliBili`） |
 | **额外直连 / 隐私** | 通用局域网、OneDrive/P2P 直连，零广告拦截 | 同左，另加 `*.local` / `*.home.arpa` 系统解析，零敏感信息 |
 
 ---
@@ -86,6 +87,14 @@ Shadowrocket 首页勾选的节点只控制内置的 `PROXY` 策略，不影响�
 ## 五、版本记录 / Changelog
 
 本项目采用语义化版本（Semantic Versioning，`vX.Y.Z`），每次迭代会同步更新两个 `.conf` 文件头部版本号、本节更新日志与 GitHub Releases 标签；Shadowrocket 订阅 `@main` 链接即可自动平滑更新，无需手动更换 URL。
+
+### v1.2.0 (2026-12-25)
+- **自建 `GCP-TW` 优先级集成（`personal.conf`，仓库零密钥架构）**：
+  - 新增 **`🚀 GCP-TW-自动兜底`**（`fallback` 类型，`interval=1800, timeout=2`，无 `tolerance`）作为 `🤖 AI & Google` 默认出口：严格按首页顺序优先走本地导入的 `GCP-TW-Hy2` → 故障切 `GCP-TW-Reality` → 自动兜底 9 个日/美电信节点（即使手机未导入自建节点也零报错无缝回退）。
+  - 保留 **`🛡️ AI-自动择优`**（纯 9 个日/美电信节点 `url-test`，严格排除 `GCP-TW`）作为手动备用项，默认休眠零额外耗电。
+- **150 GiB GCP 额度保护盾（与家中旁路由 100% 对齐）**：
+  - `personal.conf` 将 `googleusercontent.com`、`storage.googleapis.com`、`firebasestorage.googleapis.com` 定向分流至现有 `🇯🇵 日本节点`（复用 60 分钟地区池，零新增策略组、零 GCP 流量消耗、零香港送中）；`storage.cloud.google.com` 分流至 `🔰 节点选择`。
+  - 双版本均将 `fonts.googleapis.com`、`fonts.gstatic.com`、`update.googleapis.com`、`mtalk.google.com` 分流至低延迟 `🔰 节点选择`（既不消耗 GCP 额度，又彻底避免 5G 直连超时）。
 
 ### v1.1.2 (2026-12-25)
 - **修复 Antigravity / Google 原生 App 冷启动慢**：
