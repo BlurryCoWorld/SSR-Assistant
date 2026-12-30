@@ -1,6 +1,6 @@
 # SSR-Assistant — Shadowrocket 流畅防卡顿分流配置
 
-> **当前版本：`v1.2.0` (2026-12-25)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
+> **当前版本：`v1.2.1` (2026-12-30)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
 
 面向 iOS Shadowrocket（小火箭）的轻量、稳定、零误杀分流配置库：解决官方 `default.conf` 的网页卡顿、微信转圈、单节点死绑、AI 地区报错（送中）与局域网异常，同时严控规则体积以适配 iOS Network Extension 50 MB 内存限制。
 
@@ -45,10 +45,10 @@ https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 | **订阅链接** | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf` | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/personal.conf` |
 | **适用人群** | **任意机场、任意运营商**（电信 / 联通 / 移动均可），拿来即用 | **中国电信**宽带/手机卡用户 + 极简低耗电偏好 + 可选 `GCP-TW` 自建节点 |
 | **自动测速范围** | `♻️ 自动测速`：覆盖全部已导入机场的所有 IPv4 节点（保留移动/联通/电信，`timeout=2s`） | `♻️ 自动测速-低延迟`：精选 **18 个**高活性港/台/日/新电信/低延迟/Tomorin 线路（剔除死节点、高延迟日本 VLESS 与移动/CMI，`timeout=2s`）；手动 5 地区组保留全量活性非移动节点作备用 |
-| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池，完整覆盖 Antigravity/Firebase/Cloud Run） | `🤖 AI & Google` → 优先走 **`🚀 GCP-TW-自动兜底`**（`fallback` 严格按顺序：`GCP-TW-Hy2` → `GCP-TW-Reality` → 9 个日/美电信节点；未导入 `GCP-TW` 也零报错自动回退）+ 备用 `🛡️ AI-自动择优`（纯机场测速，默认休眠不耗电） |
-| **大流量隔离 / 额度保护** | 静态/推送 Google、YouTube、Play、Photos 走高速普通节点；AI 池不限额 | 同左 + 完整 150 GiB GCP 额度保护盾：`googleusercontent.com` / `storage.googleapis.com` / `firebasestorage.googleapis.com` 分流至 `🇯🇵 日本节点`（零 GCP 消耗 + 零香港送中），仓库本身零密钥 |
-| **测速与 DNS 功耗** | 主组 `1800s` / 地区组 `3600s`、`timeout=2s`、`tolerance=100ms`、2 路阿里 DoH + UDP | 同左，`🛡️ AI-自动择优` 休眠不触发，日常探测仅 18 + 11（或 9）个高活性节点 |
-| **策略组数量** | **14 个**（极简清晰：总入口、自动测速、AI 2 组、5 地区、流媒体、Telegram、Apple、Microsoft、漏网之鱼） | **17 个**（额外包含 `🚀 GCP-TW-自动兜底`、`📺 台湾流媒体`、`📺 BiliBili`） |
+| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池，完整覆盖 Gemini/NotebookLM/Antigravity/Firebase） | `🤖 AI & Google` → 默认 **`🚀 GCP-TW-自动择优`**（`url-test tolerance=30`，~30ms `GCP-TW` 无视首页排序稳定胜出，自动跳过失效机场节点）+ 可选一键锁定 **`⚡ GCP-TW-专享`**（休眠零耗电）+ 干净 9 节点 **`🛡️ AI-自动择优`** |
+| **大流量隔离 / 额度保护** | YouTube、OS 下载与 Photos 大流量走高速普通节点；iOS 控制/推送/Drive 源统一留在 AI 池防香港送中 | 同左 + 150 GiB GCP 额度保护盾：`googleusercontent.com` / `storage.googleapis.com` / `firebasestorage.googleapis.com` 分流至干净 9 节点 **`🛡️ AI-自动择优`**（零 GCP 消耗 + 零香港送中 + 避开失效日本节点），仓库本身零密钥 |
+| **测速与 DNS 功耗** | 主组 `1800s` / 地区组 `3600s`、`timeout=2s`、`tolerance=100ms`、2 路阿里 DoH + UDP | 同左，`⚡ GCP-TW-专享` 休眠不触发，日常探测零新增功耗 |
+| **策略组数量** | **14 个**（极简清晰：总入口、自动测速、AI 2 组、5 地区、流媒体、Telegram、Apple、Microsoft、漏网之鱼） | **18 个**（额外包含 `🚀 GCP-TW-自动择优`、`⚡ GCP-TW-专享`、`📺 台湾流媒体`、`📺 BiliBili`） |
 | **额外直连 / 隐私** | 通用局域网、OneDrive/P2P 直连，零广告拦截 | 同左，另加 `*.local` / `*.home.arpa` 系统解析，零敏感信息 |
 
 ---
@@ -87,6 +87,13 @@ Shadowrocket 首页勾选的节点只控制内置的 `PROXY` 策略，不影响�
 ## 五、版本记录 / Changelog
 
 本项目采用语义化版本（Semantic Versioning，`vX.Y.Z`），每次迭代会同步更新两个 `.conf` 文件头部版本号、本节更新日志与 GitHub Releases 标签；Shadowrocket 订阅 `@main` 链接即可自动平滑更新，无需手动更换 URL。
+
+### v1.2.1 (2026-12-30)
+- **彻底修复 iOS Gemini App「无法连接到 Google Notebook」及 `GCP-TW` 未命中问题**：
+  - **无视首页排序稳定命中 `GCP-TW`（`personal.conf`）**：将 `🚀 GCP-TW-自动兜底`（`fallback` 易因订阅顺序卡死在波动的机场日本节点）升级为 **`🚀 GCP-TW-自动择优`**（`url-test`, `interval=1800, timeout=2, tolerance=30`），并移除负向前瞻中冗余的台湾/TW 排除项（兼容 `🇹🇼 GCP-TW-Hy2` 前缀）：~30ms `GCP-TW` 稳定胜出 ~135–225ms 日/美机场节点，未导入 `GCP-TW` 时仍自动择优并跳过失效节点；另增默认休眠的 **`⚡ GCP-TW-专享`**（`fallback`，仅匹配 `GCP-TW`）供一键锁定。
+  - **消除 iOS Gemini / Notebook 跨区送中污染（双版本）**：将 `play.googleapis.com`（iOS Clearcut/Phenotype 地区资格校验）、`android.googleapis.com`、`mtalk.google.com`、`fonts.googleapis.com`、`fonts.gstatic.com`、`update.googleapis.com`、`drive.usercontent.google.com`（NotebookLM Drive 来源）统一收口至 AI 策略组，并显式补充 `notebooklm-pa.googleapis.com`、`tailwind-pa.googleapis.com`、`geller-pa.googleapis.com`、`robinfrontend-pa.googleapis.com`、`clientservices.googleapis.com`。
+  - **媒体与存储分流升级（`personal.conf`）**：将 `googleusercontent.com`、`storage.googleapis.com`、`firebasestorage.googleapis.com` 由 13 节点 `🇯🇵 日本节点` 切至干净 9 节点 **`🛡️ AI-自动择优`**，兼顾零 GCP 额度消耗、零香港送中并避开高延迟/失效日本节点；YouTube、OS 下载与 Photos 大流量继续隔离在普通高速池。
+  - **移除冗余 3 条件 `AND` QUIC 规则（双版本）**：统一依托 `[General]` 原生 `block-quic = all-proxy`，规避非官方 3 条件逻辑规则在 Shadowrocket 中的潜在解析边界问题。
 
 ### v1.2.0 (2026-12-25)
 - **自建 `GCP-TW` 优先级集成（`personal.conf`，仓库零密钥架构）**：
