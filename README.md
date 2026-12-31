@@ -1,6 +1,6 @@
 # SSR-Assistant — Shadowrocket 流畅防卡顿分流配置
 
-> **当前版本：`v1.2.1` (2026-12-30)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
+> **当前版本：`v1.2.2` (2026-12-31)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
 
 面向 iOS Shadowrocket（小火箭）的轻量、稳定、零误杀分流配置库：解决官方 `default.conf` 的网页卡顿、微信转圈、单节点死绑、AI 地区报错（送中）与局域网异常，同时严控规则体积以适配 iOS Network Extension 50 MB 内存限制。
 
@@ -45,10 +45,10 @@ https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 | **订阅链接** | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf` | `https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/personal.conf` |
 | **适用人群** | **任意机场、任意运营商**（电信 / 联通 / 移动均可），拿来即用 | **中国电信**宽带/手机卡用户 + 极简低耗电偏好 + 可选 `GCP-TW` 自建节点 |
 | **自动测速范围** | `♻️ 自动测速`：覆盖全部已导入机场的所有 IPv4 节点（保留移动/联通/电信，`timeout=2s`） | `♻️ 自动测速-低延迟`：精选 **18 个**高活性港/台/日/新电信/低延迟/Tomorin 线路（剔除死节点、高延迟日本 VLESS 与移动/CMI，`timeout=2s`）；手动 5 地区组保留全量活性非移动节点作备用 |
-| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池，完整覆盖 Gemini/NotebookLM/Antigravity/Firebase） | `🤖 AI & Google` → 默认 **`🚀 GCP-TW-自动择优`**（`url-test tolerance=30`，~30ms `GCP-TW` 无视首页排序稳定胜出，自动跳过失效机场节点）+ 可选一键锁定 **`⚡ GCP-TW-专享`**（休眠零耗电）+ 干净 9 节点 **`🛡️ AI-自动择优`** |
-| **大流量隔离 / 额度保护** | YouTube、OS 下载与 Photos 大流量走高速普通节点；iOS 控制/推送/Drive 源统一留在 AI 池防香港送中 | 同左 + 150 GiB GCP 额度保护盾：`googleusercontent.com` / `storage.googleapis.com` / `firebasestorage.googleapis.com` 分流至干净 9 节点 **`🛡️ AI-自动择优`**（零 GCP 消耗 + 零香港送中 + 避开失效日本节点），仓库本身零密钥 |
-| **测速与 DNS 功耗** | 主组 `1800s` / 地区组 `3600s`、`timeout=2s`、`tolerance=100ms`、2 路阿里 DoH + UDP | 同左，`⚡ GCP-TW-专享` 休眠不触发，日常探测零新增功耗 |
-| **策略组数量** | **14 个**（极简清晰：总入口、自动测速、AI 2 组、5 地区、流媒体、Telegram、Apple、Microsoft、漏网之鱼） | **18 个**（额外包含 `🚀 GCP-TW-自动择优`、`⚡ GCP-TW-专享`、`📺 台湾流媒体`、`📺 BiliBili`） |
+| **AI 策略池** | `🤖 AI 服务` → `🛡️ AI 自动择优`（美 / 日 / 新干净池，`timeout=3s`，完整覆盖 Gemini/NotebookLM/Antigravity/Firebase 与辅助域名） | `🤖 AI & Google` → 默认直锁纯 2 节点 **`⚡ GCP-TW-专享`**（`url-test, timeout=4s, tolerance=50ms`，零机场劫持风险，5GA 下自动在 `GCP-TW-Hy2` / `GCP-TW-Reality` 间择优）+ 备用 **`🛡️ AI-自动择优`**（5/5 稳定美国电信节点，未导入自建 `GCP-TW` 的用户请选 `universal.conf` 或在策略组切至 `🛡️ AI-自动择优`） |
+| **大流量隔离 / 额度保护** | YouTube、OS 下载与 Photos 大流量走高速普通节点；iOS 控制/推送/Firebase/Google 辅助域名统一留在 AI 池防香港送中 | 同左 + 150 GiB GCP 额度保护盾：`googleusercontent.com` / `storage.googleapis.com` / `firebasestorage.googleapis.com` 分流至 5/5 稳定美国电信 **`🛡️ AI-自动择优`**（零 GCP 消耗 + 零香港送中 + 彻底剔除波动日本节点），仓库本身零密钥 |
+| **测速与 DNS 功耗** | 主组 `1800s` / 地区组 `3600s`、`timeout=2s/3s`、`tolerance=100ms`、2 路阿里 DoH + UDP | 进一步降耗：活跃探测节点由 38 降至 **25 个**（`18 + 2 + 5`），5GA 零误超时 |
+| **策略组数量** | **14 个**（极简清晰：总入口、自动测速、AI 2 组、5 地区、流媒体、Telegram、Apple、Microsoft、漏网之鱼） | **17 个**（额外包含 `⚡ GCP-TW-专享`、`📺 台湾流媒体`、`📺 BiliBili`；已移除易被 5GA 劫持的混合组） |
 | **额外直连 / 隐私** | 通用局域网、OneDrive/P2P 直连，零广告拦截 | 同左，另加 `*.local` / `*.home.arpa` 系统解析，零敏感信息 |
 
 ---
@@ -87,6 +87,13 @@ Shadowrocket 首页勾选的节点只控制内置的 `PROXY` 策略，不影响�
 ## 五、版本记录 / Changelog
 
 本项目采用语义化版本（Semantic Versioning，`vX.Y.Z`），每次迭代会同步更新两个 `.conf` 文件头部版本号、本节更新日志与 GitHub Releases 标签；Shadowrocket 订阅 `@main` 链接即可自动平滑更新，无需手动更换 URL。
+
+### v1.2.2 (2026-12-31)
+- **彻底解决 5GA 蜂窝网络下机场 `日本 C13` 劫持 `GCP-TW` 导致 Gemini Notebook 失败**：
+  - **纯 2 节点 `⚡ GCP-TW-专享` 默认锁定（`personal.conf`，17 组）**：实测 3/4 机场日本电信 AnyTLS 节点虽通过 `generate_204`（~99ms）却直接失败 `notebook.google.com`，并在 5GA 蜂窝网络下凭 IEPL 低 ping 劫持混合组。本次彻底删除混合组 `🚀 GCP-TW-自动择优`（小火箭更新后自动无缝切至新默认），将 `⚡ GCP-TW-专享` 升级为纯 2 节点 `url-test`（`interval=1800, timeout=4, tolerance=50`），在 5GA 下自动于 `GCP-TW-Hy2` 与 `GCP-TW-Reality` 之间无感择优，杜绝任何机场劫持；无自建 `GCP-TW` 的用户请使用 `universal.conf` 或在 `🤖 AI & Google` 中手动选择 `🛡️ AI-自动择优`。
+  - **`🛡️ AI-自动择优` 净化为 5/5 稳定美国电信池（`personal.conf`）**：剔除高频失败的机场日本 AnyTLS，仅保留 5 个 100% 稳定通过 Google AI / Notebook 实测的美国电信节点（`timeout=4`），同时服务于 `googleusercontent` / `storage.googleapis` / `firebasestorage` 零 GCP 额度分流与备用回退。
+  - **封堵剩余 12 个香港送中辅助域名（双版本）**：将 `recaptcha.net`、`google.dev`、`withgoogle.com`、`g.co`、`goo.gl`、`app-measurement.com`、`google-analytics.com`、`crashlytics.com`、`googleapis.cn`、`google.cn`、`g.cn`、`gstatic.cn` 统一收口至 AI 策略组（并移除旧重复 `googleapis.cn` 规则）；`universal.conf` 的 `🛡️ AI 自动择优` `timeout` 微调至 `3s` 以适配 5G 唤醒。
+  - **功耗继续下降**：`personal.conf` 活跃探测总数由 38 节点降至 **25 节点**（`18 + 2 + 5`）。
 
 ### v1.2.1 (2026-12-30)
 - **彻底修复 iOS Gemini App「无法连接到 Google Notebook」及 `GCP-TW` 未命中问题**：
