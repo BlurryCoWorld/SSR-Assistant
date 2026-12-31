@@ -1,6 +1,6 @@
 # SSR-Assistant — Shadowrocket 流畅防卡顿分流配置
 
-> **当前版本：`v1.2.2` (2026-12-31)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
+> **当前版本：`v1.2.3` (2026-12-31)** ｜[版本记录 / Changelog](#五版本记录--changelog) ｜[GitHub Releases](https://github.com/BlurryCoWorld/SSR-Assistant/releases)
 
 面向 iOS Shadowrocket（小火箭）的轻量、稳定、零误杀分流配置库：解决官方 `default.conf` 的网页卡顿、微信转圈、单节点死绑、AI 地区报错（送中）与局域网异常，同时严控规则体积以适配 iOS Network Extension 50 MB 内存限制。
 
@@ -33,6 +33,7 @@ https://cdn.jsdelivr.net/gh/BlurryCoWorld/SSR-Assistant@main/universal.conf
 2. **设置 → 延迟测试方法**：改为 **`CONNECT`**（真实 HTTP 握手测速，比 TCP Ping 更准）。
 3. **设置 → 按需连接 → 始终开启（Always On）**：建议打开，防止 iOS 后台回收内存导致断连。
 4. **设置 → 自动更新 → 配置**：打开（建议 `1`～`7` 天），后续自动同步配置本体与远程规则集。
+   - *WebRTC / 远程控制 / 音视频通话提示*：建议同时开启 **设置 → UDP → 启用转发 = 开**，并在常用节点详情页确认 **UDP 转发 = 开**，避免 WebRTC ICE / TURN 协商卡顿。
 
 > **版本提醒**：如果你的机场节点使用了 **`AnyTLS`** 协议（常见于新款机场的美国/新加坡/日本线路），建议将 Shadowrocket 更新至 **`v2.2.81` 及以上**（支持 AnyTLS 且修复了旧版 AnyTLS 连接池与 gRPC 空闲挂起问题）。
 
@@ -87,6 +88,11 @@ Shadowrocket 首页勾选的节点只控制内置的 `PROXY` 策略，不影响�
 ## 五、版本记录 / Changelog
 
 本项目采用语义化版本（Semantic Versioning，`vX.Y.Z`），每次迭代会同步更新两个 `.conf` 文件头部版本号、本节更新日志与 GitHub Releases 标签；Shadowrocket 订阅 `@main` 链接即可自动平滑更新，无需手动更换 URL。
+
+### v1.2.3 (2026-12-31)
+- **修复 WebRTC / STUN ICE 协商卡顿（双版本，零额外耗电）**：
+  - 移除 `[General]` 中的 `stun-response-ip = 1.1.1.1` 与 `stun-response-ipv6 = ::1`（原配置会伪造 STUN 候选地址，拖慢 Antigravity 远程控制 `rt.turns.goog` 及各类 WebRTC 音视频/远程连接协商）。
+  - 在 Layer 2 显式列出 `DOMAIN-SUFFIX,turns.goog` 至 AI 策略组以提升规则可读性，并在文档补充开启「UDP 转发」提示。
 
 ### v1.2.2 (2026-12-31)
 - **彻底解决 5GA 蜂窝网络下机场 `日本 C13` 劫持 `GCP-TW` 导致 Gemini Notebook 失败**：
